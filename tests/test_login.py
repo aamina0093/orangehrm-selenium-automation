@@ -1,6 +1,9 @@
 import pytest
 from pages.login_page import LoginPage
 from pages.dashboard_page import DashboardPage
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 
 
 class TestLogin:
@@ -29,15 +32,20 @@ class TestLogin:
         assert "Invalid credentials" in error_msg, f"Unexpected error message: {error_msg}"
         print("✅ Invalid login test passed!")
 
-    # Test 3: Blank credentials - should show error message
+    # Test 3: Blank credentials - should show Required validation message
     def test_blank_login(self, driver):
         login_page = LoginPage(driver)
         login_page.open()
         login_page.click_login()  # clicking login without entering anything
 
-        # Both fields should show 'Required' error
-        # We check the page source as a simple approach
-        assert "Required" in driver.page_source, "Required validation message not shown"
+        wait = WebDriverWait(driver, 10)
+
+        # OrangeHRM renders 'Required' dynamically via JS so we use explicit wait
+        # instead of checking page_source which doesn't work for dynamic content
+        required_msg = wait.until(EC.visibility_of_element_located(
+            (By.XPATH, "//span[text()='Required']")
+        ))
+        assert required_msg.is_displayed(), "Required validation message not shown"
         print("✅ Blank login test passed!")
 
     # Test 4: Logout after valid login

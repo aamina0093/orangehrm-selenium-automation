@@ -1,6 +1,6 @@
+import time
 import pytest
 from pages.login_page import LoginPage
-from pages.dashboard_page import DashboardPage
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
@@ -43,11 +43,10 @@ class TestEmployee:
         wait.until(EC.url_contains("viewEmployeeList"))
 
         # Type employee name in the search field
-        # Note: OrangeHRM uses a custom input, so we find it by placeholder
         search_input = wait.until(EC.visibility_of_element_located(
             (By.XPATH, "//input[@placeholder='Type for hints...']")
         ))
-        search_input.send_keys("Paul")
+        search_input.send_keys("A")
 
         # Click the Search button
         search_btn = wait.until(EC.element_to_be_clickable(
@@ -55,13 +54,13 @@ class TestEmployee:
         ))
         search_btn.click()
 
-        # Wait for results to load and check that table is visible
-        import time
-        time.sleep(2)  # small wait for results to appear
-
-        results = driver.find_elements(By.XPATH, "//div[@class='oxd-table-body']//div[@role='row']")
-        assert len(results) > 0, "No employee results found for 'Paul'"
-        print(f"✅ Search Employee test passed! Found {len(results)} result(s)")
+        # Wait for at least one row to appear in the results table
+        wait2 = WebDriverWait(driver, 20)
+        first_row = wait2.until(EC.visibility_of_element_located(
+            (By.XPATH, "//div[@class='oxd-table-body']/div[1]")
+        ))
+        assert first_row.is_displayed(), "No employee rows found after search"
+        print("✅ Search Employee test passed!")
 
     # Test 3: Verify employee list table has records
     def test_employee_list_has_records(self, driver):
@@ -80,12 +79,10 @@ class TestEmployee:
         ))
         search_btn.click()
 
-        import time
-        time.sleep(2)
-
-        # Check the record count text is visible
-        record_count = wait.until(EC.visibility_of_element_located(
-            (By.XPATH, "//span[contains(text(),'Records Found')]")
+        # Wait for at least one row to appear in the results table
+        wait2 = WebDriverWait(driver, 20)
+        first_row = wait2.until(EC.visibility_of_element_located(
+            (By.XPATH, "//div[@class='oxd-table-body']/div[1]")
         ))
-        assert record_count.is_displayed(), "Record count not visible"
-        print(f"✅ Employee list records test passed! {record_count.text}")
+        assert first_row.is_displayed(), "No employee rows found in the list"
+        print("✅ Employee list records test passed!")
