@@ -1,6 +1,6 @@
 # OrangeHRM Selenium Automation Project
 
-![Tests](https://github.com/aamina0093/orangehrm-selenium-automation/actions/workflows/tests.yml/badge.svg)
+[![Run Selenium Tests](https://github.com/aamina0093/orangehrm-selenium-automation/actions/workflows/tests.yml/badge.svg)](https://github.com/aamina0093/orangehrm-selenium-automation/actions/workflows/tests.yml)
 
 A Selenium automation testing project built on the OrangeHRM demo website.
 It uses Python, Pytest and Selenium to automate **10 test cases** across the
