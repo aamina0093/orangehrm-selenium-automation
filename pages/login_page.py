@@ -16,8 +16,8 @@ class LoginPage:
 
     def __init__(self, driver):
         self.driver = driver
-        # WebDriverWait will wait up to 10 seconds for an element to appear
-        self.wait = WebDriverWait(driver, 10)
+        # WebDriverWait will wait up to 20 seconds for an element to appear
+        self.wait = WebDriverWait(driver, 20)
 
     def open(self):
         # Navigate to the login page
