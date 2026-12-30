@@ -14,6 +14,14 @@ def driver():
     chrome_options = Options()
     chrome_options.add_argument("--start-maximized")  # open browser in full screen
 
+    # On CI (GitHub Actions) there is no screen, so Chrome must run in headless mode
+    # The CI workflow sets HEADLESS=true. On your laptop this is not set, so the browser opens normally
+    if os.getenv("HEADLESS") == "true":
+        chrome_options.add_argument("--headless=new")
+        chrome_options.add_argument("--window-size=1920,1080")
+        chrome_options.add_argument("--no-sandbox")
+        chrome_options.add_argument("--disable-dev-shm-usage")
+
     # Starting the Chrome browser
     driver = webdriver.Chrome(options=chrome_options)
 

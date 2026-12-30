@@ -1,0 +1,46 @@
+name: Run Selenium Tests
+
+# When should this pipeline run?
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:   # lets you run it manually from the Actions tab
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: download your code onto the CI machine
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Step 2: install Python
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Step 3: install selenium, pytest, pytest-html
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # Step 4: run the tests (Chrome is already installed on ubuntu-latest)
+      - name: Run tests
+        env:
+          HEADLESS: "true"
+        run: python -m pytest
+
+      # Step 5: save the HTML report and screenshots, even if tests fail
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: |
+            report.html
+            assets/
+            screenshots/
+          if-no-files-found: ignore
